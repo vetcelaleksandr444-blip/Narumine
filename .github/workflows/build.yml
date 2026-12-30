@@ -16,7 +16,18 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('build.gradle', 'settings.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-
-      - run: chmod +x gradlew && ./gradlew build --no-daemon
+      # The Forge Maven sometimes drops files; retry only on download errors, not on code errors.
+      - name: Build
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          for attempt in 1 2 3 4 5 6; do
+            if ./gradlew build --no-daemon 2>&1 | tee build.log; then exit 0; fi
+            grep -qE 'Could not (find|resolve|GET|HEAD|download)|timed out' build.log || exit 1
+            echo "Download failed (attempt $attempt), waiting"
+            sleep 90
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: narumine-jar
