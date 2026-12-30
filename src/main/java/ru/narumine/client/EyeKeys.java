@@ -18,26 +18,46 @@ import ru.narumine.eyes.EyeLogic;
 
 import java.util.Locale;
 
-/** G: eyes on/off. Every skill has its own key; V picks and Z uses as a second way. */
+/** G: вкл/выкл глаза, V: выбор скилла, Z: применить выбранный скилл. */
 @OnlyIn(Dist.CLIENT)
 public final class EyeKeys {
     private static final KeyMapping[] KEYS = {
-            key("eyes", GLFW.GLFW_KEY_G), key("eye_cycle", GLFW.GLFW_KEY_V), key("eye_cast", GLFW.GLFW_KEY_Z)};
+            key("eyes", GLFW.GLFW_KEY_G),
+            key("eye_cycle", GLFW.GLFW_KEY_V),
+            key("eye_cast", GLFW.GLFW_KEY_Z)
+    };
 
-    /** Same order as Ability: H J K Y U I O N M B. */
-    static final KeyMapping[] SKILLS = skills(GLFW.GLFW_KEY_H, GLFW.GLFW_KEY_J, GLFW.GLFW_KEY_K, GLFW.GLFW_KEY_Y,
-            GLFW.GLFW_KEY_U, GLFW.GLFW_KEY_I, GLFW.GLFW_KEY_O, GLFW.GLFW_KEY_N, GLFW.GLFW_KEY_M, GLFW.GLFW_KEY_B);
+    /** Отдельные клавиши для каждого из 10 скиллов (без конфликта с E, T, Q и др.). */
+    static final KeyMapping[] SKILLS = skills(
+            GLFW.GLFW_KEY_H, // HYPNOSIS
+            GLFW.GLFW_KEY_J, // CONTROL
+            GLFW.GLFW_KEY_K, // AMATERASU
+            GLFW.GLFW_KEY_Y, // KAMUI
+            GLFW.GLFW_KEY_U, // SUSANOO
+            GLFW.GLFW_KEY_I, // AMENOTEJIKARA
+            GLFW.GLFW_KEY_O, // RIFT
+            GLFW.GLFW_KEY_N, // AMENOMINAKA
+            GLFW.GLFW_KEY_M, // TSUKUYOMI
+            GLFW.GLFW_KEY_B  // TELEKINESIS
+    );
 
     private static KeyMapping[] skills(int... codes) {
         Ability[] all = Ability.values();
         KeyMapping[] keys = new KeyMapping[all.length];
-        for (int i = 0; i < all.length; i++) keys[i] = key("skill_" + all[i].name().toLowerCase(Locale.ROOT), codes[i]);
+        for (int i = 0; i < all.length; i++) {
+            keys[i] = key("skill_" + all[i].name().toLowerCase(Locale.ROOT), codes[i]);
+        }
         return keys;
     }
 
     private static KeyMapping key(String name, int code) {
-        return new KeyMapping("key.narumine." + name, KeyConflictContext.IN_GAME,
-                InputConstants.Type.KEYSYM, code, "key.categories.narumine");
+        return new KeyMapping(
+                "key.narumine." + name,
+                KeyConflictContext.UNIVERSAL,
+                InputConstants.Type.KEYSYM,
+                code,
+                "key.categories.narumine"
+        );
     }
 
     @Mod.EventBusSubscriber(modid = Narumine.ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -49,16 +69,25 @@ public final class EyeKeys {
         }
     }
 
-    @Mod.EventBusSubscriber(modid = Narumine.ID, value = Dist.CLIENT)
+    @Mod.EventBusSubscriber(modid = Narumine.ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
     public static final class Input {
         @SubscribeEvent
         public static void tick(TickEvent.ClientTickEvent e) {
-            if (e.phase != TickEvent.Phase.END || Minecraft.getInstance().player == null) return;
+            if (e.phase != TickEvent.Phase.END) return;
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null || mc.screen != null) return;
+
             EyeLogic.Key[] actions = EyeLogic.Key.values();
-            for (int i = 0; i < KEYS.length; i++)
-                while (KEYS[i].consumeClick()) Net.CHANNEL.sendToServer(new Net.EyeKey(actions[i]));
-            for (int i = 0; i < SKILLS.length; i++)
-                while (SKILLS[i].consumeClick()) Net.CHANNEL.sendToServer(new Net.EyeCast(i));
+            for (int i = 0; i < KEYS.length; i++) {
+                while (KEYS[i].consumeClick()) {
+                    Net.CHANNEL.sendToServer(new Net.EyeKey(actions[i]));
+                }
+            }
+            for (int i = 0; i < SKILLS.length; i++) {
+                while (SKILLS[i].consumeClick()) {
+                    Net.CHANNEL.sendToServer(new Net.EyeCast(i));
+                }
+            }
         }
     }
 }
