@@ -47,6 +47,24 @@ public final class EyeLogic {
         });
     }
 
+    /** A skill's own key. The eyes must be on (G). */
+    public static void cast(ServerPlayer p, int index) {
+        if (index < 0 || index >= Ability.values().length) return;
+        Ability ability = Ability.values()[index];
+        ShinobiCapability.get(p).ifPresent(d -> {
+            if (d.eyeStage == 0 && !d.shin) say(p, "msg.narumine.no_eyes");
+            else if (!d.eyesOn) say(p, "msg.narumine.eyes_off");
+            else if (!ability.unlocked(d.eyeStage, d.shin)) {
+                if (ability == Ability.TELEKINESIS) say(p, "msg.narumine.locked_shin");
+                else say(p, "msg.narumine.locked", ability.stage);
+            } else {
+                d.skill = index;
+                EyeSkills.cast(p, d);
+                sync(p);
+            }
+        });
+    }
+
     private static void toggle(ServerPlayer p, ShinobiData d) {
         d.eyesOn = !d.eyesOn;
         if (!d.eyesOn) {
@@ -132,10 +150,11 @@ public final class EyeLogic {
 
     private static Net.EyeSync packet(ServerPlayer p, ShinobiData d) {
         long now = now(p);
-        Ability a = selected(d);
-        return new Net.EyeSync(p.getId(), d.eyeStage, d.shin, d.eyesOn, a.ordinal(),
+        int[] cooldowns = new int[Ability.values().length];
+        for (int i = 0; i < cooldowns.length; i++) cooldowns[i] = (int) Math.max(0, d.eyeReady[i] - now);
+        return new Net.EyeSync(p.getId(), d.eyeStage, d.shin, d.eyesOn, selected(d).ordinal(),
                 !d.eyesOn || d.susanooEnd <= now ? 0 : d.susanooArmored ? 2 : 1,
-                (int) Math.max(0, d.eyeReady[a.ordinal()] - now), d.uses);
+                cooldowns, d.uses);
     }
 
     public static void sync(ServerPlayer p) {

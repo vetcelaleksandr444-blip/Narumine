@@ -13,13 +13,27 @@ import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 import ru.narumine.Narumine;
 import ru.narumine.Net;
+import ru.narumine.eyes.Ability;
 import ru.narumine.eyes.EyeLogic;
 
-/** G: eyes on/off, V: next skill, Z: use it. */
+import java.util.Locale;
+
+/** G: eyes on/off. Every skill has its own key; V picks and Z uses as a second way. */
 @OnlyIn(Dist.CLIENT)
 public final class EyeKeys {
     private static final KeyMapping[] KEYS = {
             key("eyes", GLFW.GLFW_KEY_G), key("eye_cycle", GLFW.GLFW_KEY_V), key("eye_cast", GLFW.GLFW_KEY_Z)};
+
+    /** Same order as Ability: H J K Y U I O N M B. */
+    static final KeyMapping[] SKILLS = skills(GLFW.GLFW_KEY_H, GLFW.GLFW_KEY_J, GLFW.GLFW_KEY_K, GLFW.GLFW_KEY_Y,
+            GLFW.GLFW_KEY_U, GLFW.GLFW_KEY_I, GLFW.GLFW_KEY_O, GLFW.GLFW_KEY_N, GLFW.GLFW_KEY_M, GLFW.GLFW_KEY_B);
+
+    private static KeyMapping[] skills(int... codes) {
+        Ability[] all = Ability.values();
+        KeyMapping[] keys = new KeyMapping[all.length];
+        for (int i = 0; i < all.length; i++) keys[i] = key("skill_" + all[i].name().toLowerCase(Locale.ROOT), codes[i]);
+        return keys;
+    }
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping("key.narumine." + name, KeyConflictContext.IN_GAME,
@@ -31,6 +45,7 @@ public final class EyeKeys {
         @SubscribeEvent
         public static void keys(RegisterKeyMappingsEvent e) {
             for (KeyMapping k : KEYS) e.register(k);
+            for (KeyMapping k : SKILLS) e.register(k);
         }
     }
 
@@ -42,6 +57,8 @@ public final class EyeKeys {
             EyeLogic.Key[] actions = EyeLogic.Key.values();
             for (int i = 0; i < KEYS.length; i++)
                 while (KEYS[i].consumeClick()) Net.CHANNEL.sendToServer(new Net.EyeKey(actions[i]));
+            for (int i = 0; i < SKILLS.length; i++)
+                while (SKILLS[i].consumeClick()) Net.CHANNEL.sendToServer(new Net.EyeCast(i));
         }
     }
 }

@@ -49,5 +49,17 @@
  "skill.narumine.amenominaka": "Аменоминака",
  "skill.narumine.tsukuyomi": "Бесконечное Цукуёми",
  "skill.narumine.telekinesis": "Телекинез оружия",
- "hud.narumine.uses": "До перегрева: %s/5"
+ "hud.narumine.uses": "До перегрева: %s/5",
+ "key.narumine.skill_hypnosis": "Гипноз",
+ "key.narumine.skill_control": "Подчинение взглядом",
+ "key.narumine.skill_amaterasu": "Аматерасу",
+ "key.narumine.skill_kamui": "Камуи",
+ "key.narumine.skill_susanoo": "Сусаноо",
+ "key.narumine.skill_amenotejikara": "Аменотеджикара",
+ "key.narumine.skill_rift": "Пространственный разлом",
+ "key.narumine.skill_amenominaka": "Аменоминака",
+ "key.narumine.skill_tsukuyomi": "Бесконечное Цукуёми",
+ "key.narumine.skill_telekinesis": "Телекинез оружия",
+ "msg.narumine.locked": "Навык откроется на стадии %s",
+ "msg.narumine.locked_shin": "Нужен клонированный глаз Шина"
 }

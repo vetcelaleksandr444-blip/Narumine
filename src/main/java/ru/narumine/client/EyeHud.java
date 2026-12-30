@@ -16,7 +16,7 @@ import org.joml.Matrix4f;
 import ru.narumine.Narumine;
 import ru.narumine.eyes.Ability;
 
-/** Skill name with cooldown, and the 1.2 s awakening animation. */
+/** Skill list with keys and cooldowns, and the 1.2 s awakening animation. */
 @OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = Narumine.ID, value = Dist.CLIENT)
 public final class EyeHud {
@@ -72,16 +72,26 @@ public final class EyeHud {
         b.vertex(m, x, y, z).color(argb >> 16 & 255, argb >> 8 & 255, argb & 255, argb >>> 24).endVertex();
     }
 
+    /** Unlocked skills with their keys and cooldowns, only while the eyes are on. */
     private static void skill(Minecraft mc, GuiGraphics g, int h) {
         ClientEyes.State state = ClientEyes.get(mc.player.getId());
         if (state == null || !state.msg().on() || mc.options.hideGui) return;
-        Ability ability = Ability.values()[state.msg().skill()];
-        if (!ability.unlocked(state.msg().stage(), state.msg().shin())) return;
-        long left = state.msg().cooldown() - (mc.level.getGameTime() - state.received());
-        Component name = Component.translatable(ability.key());
-        Component text = left > 0 ? name.copy().append(" " + (left + 19) / 20) : name;
-        g.drawString(mc.font, text, 6, h - 24, left > 0 ? 0x999999 : 0xFF5566);
-        if (state.msg().stage() == 4)
-            g.drawString(mc.font, Component.translatable("hud.narumine.uses", state.msg().uses()), 6, h - 13, 0xCCCCCC);
+        long passed = mc.level.getGameTime() - state.received();
+        int y = h - 16;
+        if (state.msg().stage() == 4) {
+            g.drawString(mc.font, Component.translatable("hud.narumine.uses", state.msg().uses()), 6, y, 0xCCCCCC);
+            y -= 11;
+        }
+        Ability[] all = Ability.values();
+        for (int i = all.length - 1; i >= 0; i--) {
+            if (!all[i].unlocked(state.msg().stage(), state.msg().shin())) continue;
+            long left = state.msg().cooldowns()[i] - passed;
+            Component line = Component.literal("[").append(EyeKeys.SKILLS[i].getTranslatedKeyMessage()).append("] ")
+                    .append(Component.translatable(all[i].key()))
+                    .append(left > 0 ? " " + (left + 19) / 20 : "");
+            boolean picked = i == state.msg().skill();
+            g.drawString(mc.font, line, 6, y, left > 0 ? 0x999999 : picked ? 0xFF5566 : 0xFFFFFF);
+            y -= 11;
+        }
     }
 }

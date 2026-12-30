@@ -49,5 +49,17 @@
  "skill.narumine.amenominaka": "Amenominaka",
  "skill.narumine.tsukuyomi": "Infinite Tsukuyomi",
  "skill.narumine.telekinesis": "Weapon Telekinesis",
- "hud.narumine.uses": "Overheat: %s/5"
+ "hud.narumine.uses": "Overheat: %s/5",
+ "key.narumine.skill_hypnosis": "Hypnosis",
+ "key.narumine.skill_control": "Gaze Control",
+ "key.narumine.skill_amaterasu": "Amaterasu",
+ "key.narumine.skill_kamui": "Kamui",
+ "key.narumine.skill_susanoo": "Susanoo",
+ "key.narumine.skill_amenotejikara": "Amenotejikara",
+ "key.narumine.skill_rift": "Spatial Rift",
+ "key.narumine.skill_amenominaka": "Amenominaka",
+ "key.narumine.skill_tsukuyomi": "Infinite Tsukuyomi",
+ "key.narumine.skill_telekinesis": "Weapon Telekinesis",
+ "msg.narumine.locked": "This skill unlocks at stage %s",
+ "msg.narumine.locked_shin": "Requires Shin's cloned eye"
 }

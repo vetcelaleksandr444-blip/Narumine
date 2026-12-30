@@ -16,7 +16,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 public final class Net {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Narumine.ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -67,15 +67,28 @@ public final class Net {
         }
     }
 
+    /** Client -> server: the own key of one skill. */
+    public record EyeCast(int ability) {
+        static void encode(EyeCast m, FriendlyByteBuf b) { b.writeVarInt(m.ability); }
+        static EyeCast decode(FriendlyByteBuf b) { return new EyeCast(b.readVarInt()); }
+        static void handle(EyeCast m, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer player = ctx.get().getSender();
+                if (player != null && !player.isSpectator() && player.isAlive()) EyeLogic.cast(player, m.ability);
+            });
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
     /** Server -> client: eye state of one player. susanoo: 0 none, 1 ribs, 2 armored. */
-    public record EyeSync(int entity, int stage, boolean shin, boolean on, int skill, int susanoo, int cooldown, int uses) {
+    public record EyeSync(int entity, int stage, boolean shin, boolean on, int skill, int susanoo, int[] cooldowns, int uses) {
         static void encode(EyeSync m, FriendlyByteBuf b) {
             b.writeInt(m.entity); b.writeVarInt(m.stage); b.writeBoolean(m.shin); b.writeBoolean(m.on);
-            b.writeVarInt(m.skill); b.writeVarInt(m.susanoo); b.writeVarInt(m.cooldown); b.writeVarInt(m.uses);
+            b.writeVarInt(m.skill); b.writeVarInt(m.susanoo); b.writeVarIntArray(m.cooldowns); b.writeVarInt(m.uses);
         }
         static EyeSync decode(FriendlyByteBuf b) {
             return new EyeSync(b.readInt(), b.readVarInt(), b.readBoolean(), b.readBoolean(),
-                    b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt());
+                    b.readVarInt(), b.readVarInt(), b.readVarIntArray(), b.readVarInt());
         }
         static void handle(EyeSync m, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
@@ -96,6 +109,8 @@ public final class Net {
     }
 
     static void init() {
+        CHANNEL.registerMessage(5, EyeCast.class, EyeCast::encode, EyeCast::decode, EyeCast::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(0, SkillPress.class, SkillPress::encode, SkillPress::decode, SkillPress::handle,
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(1, ShinobiSync.class, ShinobiSync::encode, ShinobiSync::decode, ShinobiSync::handle,
