@@ -46,7 +46,7 @@ public final class EyeHud {
         g.fillGradient(0, 0, w, h / 3, alpha << 24 | rgb, rgb);
         g.fillGradient(0, h * 2 / 3, w, h, rgb, alpha << 24 | rgb);
 
-        float scale = (0.2f + 1.3f * t) * h * 0.22f;
+        float scale = (0.2f + 1.3f * t) * h * 0.36f;
         float spin = t * t * 14f;
         int fade = (int) ((1 - t) * 255);
         VertexConsumer buffer = g.bufferSource().getBuffer(RenderType.gui());

@@ -39,9 +39,9 @@ public class EyeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
         VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE));
         pose.pushPose();
         getParentModel().head.translateAndRotate(pose);
-        eye(pose, buffer, stage, -2f, -3.5f, 1.6f, age);
-        eye(pose, buffer, stage, 2f, -3.5f, 1.6f, age);
-        if (stage == 7) eye(pose, buffer, stage, 0f, -6.5f, 1.5f, age);
+        eye(pose, buffer, stage, -2f, -3.5f, 1.05f, age);
+        eye(pose, buffer, stage, 2f, -3.5f, 1.05f, age);
+        if (stage == 7) eye(pose, buffer, stage, 0f, -6.2f, 1.15f, age);
         pose.popPose();
     }
 
