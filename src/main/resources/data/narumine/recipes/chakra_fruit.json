@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "BGB",
+  "GAG",
+  "BGB"
+ ],
+ "key": {
+  "B": {
+   "item": "minecraft:netherite_block"
+  },
+  "G": {
+   "item": "narumine:tail_gem"
+  },
+  "A": {
+   "item": "minecraft:enchanted_golden_apple"
+  }
+ },
+ "result": {
+  "item": "narumine:chakra_fruit"
+ }
+}
