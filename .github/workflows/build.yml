@@ -28,6 +28,8 @@ jobs:
             sleep 90
           done
           exit 1
+      - name: In-game tests (real Forge server)
+        run: ./gradlew runGameTestServer --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: narumine-jar

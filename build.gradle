@@ -2,7 +2,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
-version = '1.1.0'
+version = '1.2.0'
 group = 'ru.narumine'
 base { archivesName = 'narumine-1.20.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -11,6 +11,11 @@ minecraft {
     mappings channel: 'official', version: '1.20.1'
     runs {
         client { workingDirectory project.file('run'); mods { narumine { source sourceSets.main } } }
+        gameTestServer {
+            workingDirectory project.file('run')
+            property 'forge.enabledGameTestNamespaces', 'narumine'
+            mods { narumine { source sourceSets.main } }
+        }
     }
 }
 

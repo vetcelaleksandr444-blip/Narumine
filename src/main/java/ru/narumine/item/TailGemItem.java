@@ -27,17 +27,17 @@ public class TailGemItem extends Item {
         if (!(player instanceof ServerPlayer p)) return InteractionResultHolder.consume(stack);
         ShinobiData d = ShinobiCapability.get(p).orElse(null);
         if (d == null) return InteractionResultHolder.fail(stack);
-        if (!d.headband) {
-            ShinobiSkills.message(p, "msg.narumine.no_headband");
-            return InteractionResultHolder.fail(stack);
-        }
-        // Mangekyo Eternal + all 9 tails + a Nether Star in the other hand awakens stage 6.
+        // Eternal Mangekyo + one gem + a Nether Star in the other hand awakens stage 6.
         ItemStack other = player.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
-        if (other.is(Items.NETHER_STAR) && d.eyeStage == 5 && d.tails() >= 9) {
+        if (other.is(Items.NETHER_STAR) && d.eyeStage == 5) {
             stack.shrink(1);
             other.shrink(1);
             EyeLogic.awaken(p, d, 6);
             return InteractionResultHolder.consume(stack);
+        }
+        if (!d.headband) {
+            ShinobiSkills.message(p, "msg.narumine.no_headband");
+            return InteractionResultHolder.fail(stack);
         }
         if (d.gems >= ShinobiData.MAX_GEMS) {
             ShinobiSkills.message(p, "msg.narumine.all_tails");
