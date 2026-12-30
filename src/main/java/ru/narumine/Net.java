@@ -49,7 +49,7 @@ public final class Net {
         }
         static void handle(ShinobiSync m, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                    () -> () -> ru.astral.arms.client.ClientShinobi.receive(m)));
+                    () -> () -> ru.narumine.client.ClientShinobi.receive(m)));
             ctx.get().setPacketHandled(true);
         }
     }
